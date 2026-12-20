@@ -1,2 +1,20 @@
+# Dependencies and build output (regenerate with `npm install` and `npm run build`)
+node_modules/
+dist/
+
+# Editor, OS, and log files
+.DS_Store
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+
+# Local environment and caches
+.env
+.env.*
+.vite/
+coverage/
+
+# Local planning docs (kept out of the repository)
 /CAPABILITIES.md
 /OPEN_SOURCE_PLAN.md
