@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BugLens</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<style>
+  :root {
+    --paper: #f1f3f6; --panel: #ffffff; --ink: #1c2333; --muted: #667089; --line: #d8dde7;
+    --accent: #2c4bd6; --ok: #1d8a5a; --warn: #b4741a; --bad: #c0392b; --info: #2b6fd6; --idle: #8a93a6;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #161a24; --panel: #1d2230; --ink: #e4e8f1; --muted: #8e98b0; --line: #2d3446;
+            --accent: #7b92ff; --ok: #4fc08d; --warn: #e0a243; --bad: #ef7364; --info: #6fb0ff; --idle: #6f7890; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); display: flex; flex-direction: column; }
+  #app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  header .logo { display: block; }
+  #conn { font-size: 13px; color: var(--muted); flex: 1; }
+  #conn.down { color: var(--bad); font-weight: 600; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #bar { padding: 10px 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--muted); }
+  #bar b { color: var(--ink); font-weight: 600; }
+  #collectors { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 20px; border-bottom: 1px solid var(--line); font-size: 13px; min-height: 38px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); flex: none; }
+  .connected .dot { background: var(--ok); } .waiting .dot { background: var(--warn); }
+  .disconnected .dot, .error .dot { background: var(--bad); } .unsupported .dot { background: var(--idle); }
+  .chip small { color: var(--muted); }
+  #tabs { display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+  .ico { width: 15px; height: 15px; flex: none; fill: currentColor; }
+  .ico.android { fill: #3ddc84; }
+  .ico.react { fill: #61dafb; }
+  .ico.network { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .actions { grid-column: 2 / -1; margin-top: 6px; }
+  .copy { font-size: 12px; padding: 2px 10px; }
+  .copy:disabled { opacity: .5; cursor: not-allowed; }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  #filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .filter { font-size: 13px; padding: 3px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; line-height: 1.2; }
+  .filter .ico.lucide { width: 14px; height: 14px; margin: 0; }
+  .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tools { margin-left: auto; display: flex; gap: 6px; }
+  .clear-tab { font-size: 13px; padding: 3px 12px; }
+  .tab i, .filter i { font-style: normal; font-size: 12px; opacity: .7; margin-left: 2px; }
+  main { flex: 1; overflow: auto; background: var(--panel); font-family: var(--mono); font-size: 12.5px; min-height: 0; }
+  .empty { padding: 48px 24px; color: var(--muted); font-family: var(--sans); font-size: 14px; max-width: 60ch; }
+
+  .row { --lvl: var(--idle); display: grid; grid-template-columns: 92px 64px 56px 1fr; gap: 10px; padding: 3px 20px 3px 17px;
+         border-bottom: 1px solid var(--line); border-left: 3px solid var(--lvl); cursor: pointer; }
+  .row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .lv-crash { --lvl: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); font-weight: 600; }
+  .lv-error { --lvl: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  .lv-warn  { --lvl: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+  .lv-info  { --lvl: var(--info); }
+  .lv-net   { --lvl: var(--ok); }
+  .lv-debug { --lvl: var(--idle); }
+  .lv-error .m, .lv-crash .m { color: var(--bad); }
+  .lv-warn .m { color: var(--warn); }
+  .lv-info .m { color: var(--info); }
+  .lv-debug .m { color: var(--muted); }
+  .lvl { justify-self: start; align-self: start; font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+         color: #fff; background: var(--lvl); border-radius: 3px; padding: 0 6px; line-height: 18px; }
+  .t, .size, .dur { color: var(--muted); }
+  .s { color: var(--accent); }
+  .m { white-space: pre-wrap; word-break: break-word; }
+  .row.open .m { white-space: pre-wrap; }
+  .row:not(.open) .m { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  pre.raw { grid-column: 2 / -1; margin: 6px 0 4px; padding: 8px 10px; background: var(--paper); border: 1px solid var(--line); overflow: auto; max-height: 320px; cursor: text; white-space: pre; }
+
+  .row.net { grid-template-columns: 92px 60px 64px 80px 76px 1fr; }
+  .row.net.st-bad { --lvl: var(--bad); }
+  .row.net.st-info { --lvl: var(--info); }
+  .row.net.st-ok { --lvl: var(--ok); }
+  .row.net.st-pending { --lvl: var(--idle); }
+  .meth { font-weight: 700; }
+  .meth.m-get { color: #61affe; }
+  .meth.m-post { color: #49cc90; }
+  .meth.m-put { color: #fca130; }
+  .meth.m-patch { color: #50e3c2; }
+  .meth.m-delete { color: #f93e3e; }
+  .meth.m-other { color: var(--muted); }
+  .ico.lucide { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .netpanel { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .netpanel pre.raw { grid-column: auto; margin: 0; }
+  /* Sub-tabs on the left, copy actions on the right, both above the content so they stay visible. */
+  .netbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .subtabs { display: flex; gap: 4px; }
+  .subtab { font-size: 12.5px; padding: 4px 12px; }
+  .subtab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .netpanel .actions { display: flex; gap: 6px; margin: 0; grid-column: auto; }
+  .netpanel .actions .copy { font-size: 12.5px; padding: 4px 12px; }
+  .status { font-weight: 600; }
+  .st-ok .status { color: var(--ok); }
+  .st-info .status { color: var(--info); }
+  .st-bad .status, .st-bad .dur { color: var(--bad); }
+  .st-pending .status { color: var(--muted); }
+  .host { color: var(--accent); }
+
+  .row-enter-active { transition: opacity .25s ease, transform .25s ease; }
+  .row-enter-from { opacity: 0; transform: translateY(-6px); }
+  @media (prefers-reduced-motion: reduce) { .row-enter-active { transition: none; } }
+
+  footer { padding: 6px 20px; border-top: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+  [v-cloak] { display: none; }
+  @media (max-width: 640px) {
+    .row, .row.net { grid-template-columns: 80px 1fr; }
+    .row > .s, .row > .lvl, .row > .meth, .row > .status, .row > .dur, .row > .size { display: none; }
+    pre.raw { grid-column: 2; }
+  }
+</style>
+  <script type="module" crossorigin src="/assets/index-BSyime14.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+  <header>
+    <img class="logo" src="/logo-mark.svg" alt="" width="22" height="22"><h1>BugLens</h1>
+    <div id="conn" :class="{ down: connDown }">{{ conn }}</div>
+  </header>
+  <div id="bar">
+    <span v-for="[k, v] in infoItems" :key="k">{{ k }} <b>{{ v }}</b></span>
+  </div>
+  <div id="collectors" aria-label="Collector status">
+    <span v-if="!statusList.length">No collectors active yet.</span>
+    <span v-for="s in statusList" :key="s.id" class="chip" :class="s.state">
+      <i class="dot"></i><span>{{ s.id }}</span> <small>{{ s.detail }}</small>
+    </span>
+  </div>
+  <nav id="tabs" role="tablist" aria-label="Log source">
+    <button v-for="t in TABS" :key="t.id" type="button" class="tab" role="tab"
+            :aria-selected="tab === t.id" @click="setTab(t.id)"><svg class="ico" :class="t.icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS[t.icon]"/></svg>{{ t.label }}<i>{{ tabCounts[t.id] }}</i></button>
+  </nav>
+  <div id="filters" role="toolbar" aria-label="Filter">
+    <button v-for="f in FILTERS[tab]" :key="f.id" type="button" class="filter"
+            :aria-pressed="activeFilter === f.id" @click="setFilter(f.id)"><svg v-if="f.icon" class="ico lucide" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS[f.icon]"/></svg>{{ f.label }}<i>{{ filterCounts[f.id] || 0 }}</i></button>
+    <div class="tools">
+      <button type="button" class="clear-tab" :title="(isPaused ? 'Resume' : 'Pause') + ' this tab only'" @click="togglePause">{{ isPaused ? 'Resume' : 'Pause' }}</button>
+      <button type="button" class="clear-tab" :title="'Remove ' + clearLabel.toLowerCase() + ' data only'" @click="clearAll">{{ clearLabel }}</button>
+    </div>
+  </div>
+  <main ref="main" role="log" tabindex="0" @scroll="onScroll">
+    <div v-if="!isNet && !rows.length" class="empty">{{ emptyText }}</div>
+    <div v-if="isNet && !netRows.length" class="empty">{{ emptyText }}</div>
+    <transition-group v-if="!isNet" name="row" tag="div" :css="animate">
+      <div v-for="ev in rows" :key="'e' + ev.id" class="row" :class="'lv-' + levelOf(ev) + (openIds.has('e' + ev.id) ? ' open' : '')"
+           tabindex="0" @click="toggle('e' + ev.id)" @keydown.enter="toggle('e' + ev.id)">
+        <span class="t">{{ fmtTime(ev.ts) }}</span>
+        <span class="s">{{ ev.source }}</span>
+        <span class="lvl">{{ LEVEL_LABEL[levelOf(ev)] }}</span>
+        <span class="m">{{ summarize(ev) }}</span>
+        <div v-if="openIds.has('e' + ev.id)" class="actions" @click.stop>
+          <button type="button" class="copy" @click="copyText(JSON.stringify(ev, null, 2), 'e' + ev.id)">{{ copied === 'e' + ev.id ? 'Copied ✓' : 'Copy' }}</button>
+        </div>
+        <pre v-if="openIds.has('e' + ev.id)" class="raw" @click.stop>{{ JSON.stringify(ev, null, 2) }}</pre>
+      </div>
+    </transition-group>
+    <transition-group v-else name="row" tag="div" :css="animate">
+      <div v-for="r in netRows" :key="'n' + r.id" class="row net" :class="['st-' + netStatusClass(r), openIds.has('n' + r.id) ? 'open' : '']"
+           tabindex="0" @click="toggle('n' + r.id)" @keydown.enter="toggle('n' + r.id)">
+        <span class="t">{{ fmtTime(r.startTs) }}</span>
+        <span class="meth" :class="'m-' + methodKey(r.method)">{{ r.method || '…' }}</span>
+        <span class="status">{{ statusLabel(r) }}</span>
+        <span class="dur">{{ durationLabel(r) }}</span>
+        <span class="size">{{ sizeLabel(r.size) }}</span>
+        <span class="m"><span class="host">{{ urlParts(r.url).host }}</span>{{ urlParts(r.url).path }}</span>
+        <div v-if="openIds.has('n' + r.id)" class="netpanel" @click.stop>
+          <div class="netbar">
+            <nav class="subtabs" role="tablist" aria-label="Request details">
+              <button v-for="s in NET_SECTIONS" :key="s.id" type="button" class="copy subtab" role="tab"
+                      :aria-selected="sectionOf(r) === s.id" @click="setSection(r, s.id)">{{ s.label }}</button>
+            </nav>
+            <div class="actions">
+              <button type="button" class="copy" @click="copyCurl(r)">{{ copied === 'curl' + r.id ? 'Copied ✓' : 'Copy cURL' }}</button>
+              <button type="button" class="copy" :disabled="netSectionText(r, sectionOf(r)) == null"
+                      :title="netSectionText(r, sectionOf(r)) == null ? sectionView(r) : ''"
+                      @click="copyText(netSectionText(r, sectionOf(r)), secCopyKey(r))">{{ copied === secCopyKey(r) ? 'Copied ✓' : 'Copy ' + sectionName(sectionOf(r)) }}</button>
+            </div>
+          </div>
+          <pre class="raw">{{ sectionView(r) }}</pre>
+        </div>
+      </div>
+    </transition-group>
+  </main>
+  <footer><span>{{ footer }}</span><span>Click a row to see details</span></footer>
+</div>
+
+
+
+</body>
+</html>
+
+
