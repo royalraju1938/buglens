@@ -186,6 +186,32 @@ The dashboard listens on `127.0.0.1` only and rejects cross-origin WebSocket con
 - Physical iOS devices are not supported.
 - Image and native (non-JS) network traffic is not shown in the Network tab.
 
+## FAQ
+
+**`npx buglens` ran a different package, or said "could not determine executable to run".**
+The unscoped name `buglens` belongs to another npm package. Use `npx react-native-buglens` (or `yarn dlx react-native-buglens`) to run this one without installing. After a dev install, `npx buglens` works because it uses the local `buglens` command.
+
+**`yarn add -D github:royalraju1938/buglens` fails with "didn't match the required format (package-name@range)".**
+Yarn 2+ needs a package name with GitHub installs. Use the npm install instead: `npm install --save-dev github:royalraju1938/buglens`. Yarn users should install the npm release: `yarn add -D react-native-buglens`.
+
+**After `yarn add` from GitHub, `yarn buglens` says `Cannot find module '../dist/cli'`.**
+Yarn does not run the build step for GitHub packages, so `dist/` is missing. Install with npm (which builds it), or install `react-native-buglens` from npm.
+
+**`npm publish` says the new package "is being processed" and `npm view` shows `0.0.0-stage`.**
+That is normal for the first publish of a package. Wait a few minutes, then run `npm view react-native-buglens version` again.
+
+**`npm publish` returns `403 Two-factor authentication ... is required`.**
+Your npm account requires 2FA for publishing. Run `npm publish --access public --otp=<code>` with the 6-digit code from your authenticator app, or create a granular access token with bypass 2FA enabled and set it with `npm config set //registry.npmjs.org/:_authToken <token>`. Never commit tokens.
+
+**npm prints "auto-corrected some errors in your package.json" when publishing.**
+npm changes `bin` from a plain string into an object named after the package, which would rename the command to `react-native-buglens`. Keep `bin` as an object with `"buglens": "bin/buglens.js"`, as in this repo.
+
+**The dashboard opens but shows no JS or network logs.**
+Metro must be running (`npx react-native start`), and the app must be connected to it. Reload the app once after starting BugLens. If the app logs "unsupported debugging client" or a similar notice, it is harmless and BugLens filters it out.
+
+**Logs stop after the app restarts.**
+BugLens reconnects to Metro automatically. Give it a few seconds. If nothing returns, restart `npx buglens` and reload the app.
+
 ## Contributing
 
 Issues and pull requests are welcome.

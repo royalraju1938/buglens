@@ -1,7 +1,7 @@
 {
   "name": "react-native-buglens",
   "version": "0.1.0",
-  "description": "Zero-integration, local-first debugging tool for React Native (MOP 1: raw event collection + live dashboard)",
+  "description": "Zero-integration, local-first debugging dashboard for React Native: Android, iOS, JS, network, warnings, errors and crashes in one place",
   "bin": {
     "buglens": "bin/buglens.js"
   },
