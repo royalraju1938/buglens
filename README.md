@@ -33,9 +33,9 @@ BugLens is a developer tool. You don't add it to your app's code, and you don't 
 
 | Package manager | Command |
 | --- | --- |
-| npm | `npx @royalraju1938/buglens` |
-| Yarn 2+ | `yarn dlx @royalraju1938/buglens` |
-| Yarn 1 (classic) | `npx @royalraju1938/buglens` |
+| npm | `npx react-native-buglens` |
+| Yarn 2+ | `yarn dlx react-native-buglens` |
+| Yarn 1 (classic) | `npx react-native-buglens` |
 
 **Option 2: Add it as a dev dependency (recommended for teams)**
 
@@ -43,8 +43,8 @@ This keeps everyone on the same version.
 
 | Package manager | Install | Run |
 | --- | --- | --- |
-| npm | `npm install --save-dev @royalraju1938/buglens` | `npx buglens` |
-| Yarn | `yarn add -D @royalraju1938/buglens` | `yarn buglens` |
+| npm | `npm install --save-dev react-native-buglens` | `npx buglens` |
+| Yarn | `yarn add -D react-native-buglens` | `yarn buglens` |
 
 **Option 3: Install from GitHub, before it is published to npm**
 
@@ -64,8 +64,8 @@ Yarn (Berry, v2+) does not build packages installed from GitHub, so use the npm 
 
    | Package manager | Command |
    | --- | --- |
-   | npm | `npx buglens` (after a dev install) or `npx @royalraju1938/buglens` |
-   | Yarn | `yarn buglens` (after a dev install) or `yarn dlx @royalraju1938/buglens` |
+   | npm | `npx buglens` (after a dev install) or `npx react-native-buglens` |
+   | Yarn | `yarn buglens` (after a dev install) or `yarn dlx react-native-buglens` |
 
    It prints the dashboard address (for example `http://127.0.0.1:4310`) and opens it in your browser.
 3. In a second terminal, start Metro and your app as you normally do:

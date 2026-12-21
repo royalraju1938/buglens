@@ -1,8 +1,10 @@
 {
-  "name": "@royalraju1938/buglens",
+  "name": "react-native-buglens",
   "version": "0.1.0",
   "description": "Zero-integration, local-first debugging tool for React Native (MOP 1: raw event collection + live dashboard)",
-  "bin": "bin/buglens.js",
+  "bin": {
+    "buglens": "bin/buglens.js"
+  },
   "main": "dist/agent.js",
   "files": [
     "bin",
