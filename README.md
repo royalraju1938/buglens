@@ -53,7 +53,8 @@ The repository is [royalraju1938/buglens](https://github.com/royalraju1938/bugle
 | Package manager | Install | Run |
 | --- | --- | --- |
 | npm | `npm install --save-dev github:royalraju1938/buglens` | `npx buglens` |
-| Yarn | `yarn add -D github:royalraju1938/buglens` | `yarn buglens` |
+
+Yarn (Berry, v2+) does not build packages installed from GitHub, so use the npm package for Yarn, or the npm install above. Yarn users should wait for the npm release in Option 2.
 
 
 ## First run
