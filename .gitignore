@@ -9,6 +9,9 @@ dist/
 *.log
 npm-debug.log*
 
+# Yarn local state and cache (yarn.lock is kept and should be committed)
+.yarn/
+
 # Local environment and caches
 .env
 .env.*

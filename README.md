@@ -27,44 +27,58 @@ Physical iOS devices are not supported yet.
 
 ## Install
 
-BugLens is a developer tool, so you don't need to add it to your app's code or dependencies. Run it with `npx` from your app folder.
+BugLens is a developer tool. You don't add it to your app's code, and you don't need it in your app's dependencies. Run every command below from your React Native app folder (the folder with `package.json`). Use whichever package manager your project already uses.
 
-**After it is published to npm:**
+**Option 1: Run without installing**
 
-```sh
-npx buglens
-```
+| Package manager | Command |
+| --- | --- |
+| npm | `npx @royalraju1938/buglens` |
+| Yarn 2+ | `yarn dlx @royalraju1938/buglens` |
+| Yarn 1 (classic) | `npx @royalraju1938/buglens` |
 
-**Before that, straight from GitHub:**
+**Option 2: Add it as a dev dependency (recommended for teams)**
 
-```sh
-npx github:<owner>/buglens
-```
+This keeps everyone on the same version.
 
-**Or install it as a dev dependency**, so your team gets the same version:
+| Package manager | Install | Run |
+| --- | --- | --- |
+| npm | `npm install --save-dev @royalraju1938/buglens` | `npx buglens` |
+| Yarn | `yarn add -D @royalraju1938/buglens` | `yarn buglens` |
 
-```sh
-npm install --save-dev buglens
-npx buglens
-```
+**Option 3: Install from GitHub, before it is published to npm**
+
+The repository is [royalraju1938/buglens](https://github.com/royalraju1938/buglens).
+
+| Package manager | Install | Run |
+| --- | --- | --- |
+| npm | `npm install --save-dev github:royalraju1938/buglens` | `npx buglens` |
+| Yarn | `yarn add -D github:royalraju1938/buglens` | `yarn buglens` |
+
 
 ## First run
 
 1. Open a terminal in your React Native app root (the folder with `package.json`).
-2. Start BugLens and leave it running:
-   ```sh
-   npx buglens
-   ```
+2. Start BugLens and leave it running. Use the command for your package manager from [Install](#install):
+
+   | Package manager | Command |
+   | --- | --- |
+   | npm | `npx buglens` (after a dev install) or `npx @royalraju1938/buglens` |
+   | Yarn | `yarn buglens` (after a dev install) or `yarn dlx @royalraju1938/buglens` |
+
    It prints the dashboard address (for example `http://127.0.0.1:4310`) and opens it in your browser.
 3. In a second terminal, start Metro and your app as you normally do:
-   ```sh
-   npx react-native start
-   npx react-native run-android   # or: npx react-native run-ios
-   ```
+
+   | Step | npm | Yarn |
+   | --- | --- | --- |
+   | Start Metro | `npx react-native start` | `yarn react-native start` |
+   | Run on Android | `npx react-native run-android` | `yarn react-native run-android` |
+   | Run on iOS | `npx react-native run-ios` | `yarn react-native run-ios` |
+
 4. Open the tab for the platform you are testing. Logs and requests appear as the app runs.
 5. Press `Ctrl+C` in the BugLens terminal to stop it. Your app and Metro are not affected.
 
-Expo projects work the same way, as long as Metro is running and the app is a native build with Hermes. Start it with `npx expo start` or `npx expo run:android` / `run:ios`.
+Expo projects work the same way, as long as Metro is running and the app is a native build with Hermes. Start it with `npx expo start` (or `yarn expo start`), and `expo run:android` / `run:ios` for native builds.
 
 ### Troubleshooting
 
@@ -72,8 +86,8 @@ BugLens shows each source's state in the dashboard header and tab. These are the
 
 | Message or symptom | What to do |
 | --- | --- |
-| `this directory is not a React Native project` | Run `npx buglens` from your app root, or add `--force` to collect events anyway. |
-| `Metro not running` (JavaScript tab) | Start Metro with `npx react-native start`. |
+| `this directory is not a React Native project` | Run `npx buglens` (or `yarn buglens`) from your app root, or add `--force` to collect events anyway. |
+| `Metro not running` (JavaScript tab) | Start Metro with `npx react-native start` (or `yarn react-native start`). |
 | `Metro is running; no debuggable app connected yet` | Launch the app on the device or simulator. Reload it if it was already open. |
 | `could not query Metro inspector` | Check that the Metro port is correct. Use `--metro-port <n>` if Metro is not on 8081. |
 | `disabled (--js-attach never)` | You passed `--js-attach never`. Remove it to get JavaScript and network events. |
@@ -82,7 +96,7 @@ BugLens shows each source's state in the dashboard header and tab. These are the
 | `adb` errors, or no Android logs | Install the Android SDK platform-tools, add `adb` to your `PATH`, and start an emulator or connect a device. |
 | iOS tab shows `unavailable` (or the reason it gives) | Use macOS with Xcode command-line tools and a booted iOS Simulator. Physical devices are not supported. |
 | `process unknown; React Native subsystem only` (iOS) | Pass `--ios-process <name>` with your app's process name. |
-| Dashboard says the agent disconnected | Make sure `npx buglens` is still running in its terminal. The page retries automatically. |
+| Dashboard says the agent disconnected | Make sure `npx buglens` (or `yarn buglens`) is still running in its terminal. The page retries automatically. |
 | JavaScript or network events stop after a reload | Wait a few seconds. BugLens reattaches when the app reconnects. If it does not, reload the app again. |
 | Port 4310 is busy | BugLens picks the next free port and prints it. Use `--dashboard-port <n>` to choose one. |
 
@@ -140,7 +154,7 @@ Click a row in the Android, iOS, or JavaScript tab to expand it, then click **Co
 
 ### Connection status
 
-The header shows whether the dashboard is connected to the local BugLens process. If it says the agent disconnected, check that `npx buglens` is still running in the terminal.
+The header shows whether the dashboard is connected to the local BugLens process. If it says the agent disconnected, check that `npx buglens` (or `yarn buglens`) is still running in the terminal.
 
 ## Running beside React Native DevTools
 
@@ -178,8 +192,14 @@ Issues and pull requests are welcome.
 ## Develop
 
 ```sh
+# npm
 npm install
 npm run build          # compile the server (TypeScript) and the dashboard (Vite)
+
+# Yarn
+yarn install
+yarn build
+
 node bin/buglens.js --no-open --force
 ```
 
